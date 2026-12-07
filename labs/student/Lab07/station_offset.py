@@ -18,6 +18,8 @@ def read_positions(input_path):
     positions = positions.sort_values("date")
 
     # A. Add east_mm and north_mm by converting the two position columns.
+    positions["east_mm"] = positions["east_m"] * 1000
+    positions["north_mm"] = positions["north_m"] * 1000
 
     return positions
 
@@ -32,6 +34,7 @@ def plot_time_series(positions, station_id, event_date, output_path, reference_d
     # East figure
     plt.figure(figsize=(9, 4.5), layout="constrained")
     # B1. Use plt.plot to plot east position in mm against date.
+    plt.plot(positions["date"], positions["east_mm"], marker="o", linestyle="none")
     plt.axvline(event_day, color="0.35", linestyle="--")
     plt.xlabel("Date")
     plt.ylabel("East position (mm)")
@@ -42,6 +45,7 @@ def plot_time_series(positions, station_id, event_date, output_path, reference_d
     # North figure
     plt.figure(figsize=(9, 4.5), layout="constrained")
     # B2. Use plt.plot to plot north position in mm against date.
+    plt.plot(positions["date"], positions["north_mm"], marker="o", linestyle="none")
     plt.axvline(event_day, color="0.35", linestyle="--")
     plt.xlabel("Date")
     plt.ylabel("North position (mm)")
@@ -52,10 +56,26 @@ def plot_time_series(positions, station_id, event_date, output_path, reference_d
 
 def estimate_offset(positions, before_date, after_date):
     """Return the signed offset components in mm, or None without a comparison."""
+
     # C1. Use the date column to select the before and after rows.
+    after_day_pd = pd.Timestamp(after_date)
+    before_day_pd = pd.Timestamp(before_date)
+    before = positions.loc[positions["date"] == before_day_pd]
+    after = positions.loc[positions["date"] == after_day_pd]
+
     # C2. Check that each selection contains exactly one row.
+    if (len(before) != 1 or len(after) != 1):
+        return None
+
     # C3. Return a dictionary with delta_east_mm and delta_north_mm.
-    return None
+    print("Before")
+    print(before)
+    before_position = before.iloc[0]
+    after_position = after.iloc[0]
+    delta_east_mm =  after_position["east_mm"] - before_position["east_mm"]
+    delta_north_mm = after_position["north_mm"] - before_position["north_mm"]
+
+    return {"delta_east_mm": float(delta_east_mm), "delta_north_mm": float(delta_north_mm)}
 
 
 def main():
