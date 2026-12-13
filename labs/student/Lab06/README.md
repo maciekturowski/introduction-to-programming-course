@@ -24,7 +24,7 @@ The required coding and review portion is about an hour. The quiz is provided se
 
 Copy the folder into your course repository as `lab06`, keeping the notebook, scripts, guide, and data folder together. If the repository root is your current folder, navigate into the lab:
 
-```bash
+```bashPSS
 cd lab06
 ```
 
